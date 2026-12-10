@@ -11,8 +11,10 @@
         <div><label for="email">Email</label><input class="input input-bordered w-full" id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username"></div>
         <div><label for="password">Password</label><input class="input input-bordered w-full" id="password" name="password" type="password" required autocomplete="current-password"></div>
         <label><input type="checkbox" name="remember" value="1"> Remember me</label>
-        <div><button class="btn btn-primary" type="submit">Log in</button></div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="btn btn-primary" type="submit">Log in</button>
+            <a class="btn btn-outline" href="{{ route('register') }}">Create an account</a>
+        </div>
     </form>
-    <a href="{{ route('register') }}">Create an account</a>
 </main>
 @endsection

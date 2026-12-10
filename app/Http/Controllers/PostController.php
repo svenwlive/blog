@@ -26,7 +26,7 @@ class PostController extends Controller
     {
         $request->user()->posts()->create($request->validated());
 
-        return redirect()->route('admin.posts.index')->with('status', 'Postitus lisatud');
+        return redirect()->route('admin.posts.index')->with('status', 'Post created.');
     }
 
     public function show(Post $post): View
@@ -47,7 +47,7 @@ class PostController extends Controller
     {
         $post->update($request->validated());
 
-        return redirect()->route('admin.posts.index')->with('status', 'Postitus muudetud');
+        return redirect()->route('admin.posts.index')->with('status', 'Post updated.');
     }
 
     public function destroy(Post $post): RedirectResponse
@@ -56,6 +56,6 @@ class PostController extends Controller
 
         $post->delete();
 
-        return redirect()->route('admin.posts.index')->with('status', 'Postitus kustutatud');
+        return redirect()->route('admin.posts.index')->with('status', 'Post deleted.');
     }
 }

@@ -12,8 +12,10 @@
         @method('PATCH')
         <div><label for="name">Name</label><input class="input input-bordered w-full" id="name" name="name" value="{{ old('name', $user->name) }}" required autocomplete="name"></div>
         <div><label for="email">Email</label><input class="input input-bordered w-full" id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="email"></div>
-        <button class="btn btn-primary" type="submit">Save</button>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="btn btn-primary" type="submit">Save</button>
+            <a class="btn btn-outline" href="{{ route('dashboard') }}">Dashboard</a>
+        </div>
     </form>
-    <a href="{{ route('dashboard') }}">Dashboard</a>
 </main>
 @endsection

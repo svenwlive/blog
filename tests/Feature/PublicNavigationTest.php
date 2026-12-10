@@ -33,6 +33,33 @@ test('the layout displays flashed status messages safely', function () {
         ->assertSee('role="alert"', false);
 });
 
+test('authentication pages display aligned navigation buttons', function () {
+    foreach ([['/login', 'Create an account'], ['/register', 'Already have an account? Log in']] as [$url, $label]) {
+        $response = $this->get($url)->assertOk();
+        $dom = new DOMDocument;
+        @$dom->loadHTML($response->getContent());
+        $xpath = new DOMXPath($dom);
+        $nodes = $xpath->query("//div[contains(concat(' ', normalize-space(@class), ' '), ' flex ')][button[@type='submit'] and a[normalize-space(.)='{$label}' and contains(concat(' ', normalize-space(@class), ' '), ' btn ')]]");
+        expect($nodes->length)->toBe(1);
+    }
+});
+
+test('account navigation links and demo button have button styling', function () {
+    $this->actingAs(User::factory()->create());
+    foreach ([
+        ['/dashboard', 'a', 'Edit profile'],
+        ['/profile', 'a', 'Dashboard'],
+        ['/buttons', 'button', 'Click me'],
+    ] as [$url, $tag, $label]) {
+        $response = $this->get($url)->assertOk();
+        $dom = new DOMDocument;
+        @$dom->loadHTML($response->getContent());
+        $xpath = new DOMXPath($dom);
+        $nodes = $xpath->query("//{$tag}[normalize-space(.)='{$label}' and contains(concat(' ', normalize-space(@class), ' '), ' btn ')]");
+        expect($nodes->length)->toBeGreaterThan(0);
+    }
+});
+
 test('the buttons page and existing button test remain accessible', function () {
     $this->get('/buttons')->assertOk()->assertSee('Click me');
     $this->get('/button-test')->assertOk()->assertSee('Primary Button');

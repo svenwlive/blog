@@ -2,7 +2,7 @@
 
 @section('content')
 <main class="max-w-3xl mx-auto p-4 space-y-4">
-    <h1 class="text-3xl font-bold">Uus postitus</h1>
+    <h1 class="text-3xl font-bold">New post</h1>
     <form method="POST" action="{{ route('admin.posts.store') }}">
         @csrf
         @include('admin.posts._form')

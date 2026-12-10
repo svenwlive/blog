@@ -11,10 +11,10 @@
                 @else
                     <li>
                         <details>
-                            <summary @class(['menu-active' => request()->routeIs('admin.posts.*')])>Haldus</summary>
+                            <summary @class(['menu-active' => request()->routeIs('admin.posts.*')])>Manage</summary>
                             <ul class="bg-base-200 rounded-box z-10 w-48 p-2">
-                                <li><a href="{{ route('admin.posts.index') }}" @class(['menu-active' => request()->routeIs('admin.posts.index')])>Postitused</a></li>
-                                <li><a href="{{ route('admin.posts.create') }}" @class(['menu-active' => request()->routeIs('admin.posts.create')])>Uus postitus</a></li>
+                                <li><a href="{{ route('admin.posts.index') }}" @class(['menu-active' => request()->routeIs('admin.posts.index')])>Posts</a></li>
+                                <li><a href="{{ route('admin.posts.create') }}" @class(['menu-active' => request()->routeIs('admin.posts.create')])>New post</a></li>
                             </ul>
                         </details>
                     </li>
@@ -35,10 +35,10 @@
                 @else
                     <li>
                         <details>
-                            <summary @class(['menu-active' => request()->routeIs('admin.posts.*')])>Haldus</summary>
+                            <summary @class(['menu-active' => request()->routeIs('admin.posts.*')])>Manage</summary>
                             <ul class="bg-base-200 rounded-box z-10 w-48 p-2">
-                                <li><a href="{{ route('admin.posts.index') }}" @class(['menu-active' => request()->routeIs('admin.posts.index')])>Postitused</a></li>
-                                <li><a href="{{ route('admin.posts.create') }}" @class(['menu-active' => request()->routeIs('admin.posts.create')])>Uus postitus</a></li>
+                                <li><a href="{{ route('admin.posts.index') }}" @class(['menu-active' => request()->routeIs('admin.posts.index')])>Posts</a></li>
+                                <li><a href="{{ route('admin.posts.create') }}" @class(['menu-active' => request()->routeIs('admin.posts.create')])>New post</a></li>
                             </ul>
                         </details>
                     </li>

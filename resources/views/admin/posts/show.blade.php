@@ -5,8 +5,8 @@
     <h1 class="text-3xl font-bold">{{ $post->title }}</h1>
     <div class="whitespace-pre-wrap">{{ $post->body }}</div>
     <div class="flex gap-2">
-        <a class="btn btn-primary" href="{{ route('admin.posts.edit', $post) }}">Muuda</a>
-        <a class="btn" href="{{ route('admin.posts.index') }}">Tagasi</a>
+        <a class="btn btn-primary" href="{{ route('admin.posts.edit', $post) }}">Edit</a>
+        <a class="btn" href="{{ route('admin.posts.index') }}">Back</a>
     </div>
 </main>
 @endsection
