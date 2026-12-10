@@ -6,6 +6,12 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
 
+test('authenticated users may list and create their own posts', function () {
+    $user = User::factory()->create();
+    expect($user->can('viewAny', Post::class))->toBeTrue()
+        ->and($user->can('create', Post::class))->toBeTrue();
+});
+
 test('authenticated users can create a post', function () {
     $user = User::factory()->create();
 
@@ -15,7 +21,44 @@ test('authenticated users can create a post', function () {
     ]);
 
     $response->assertRedirect('/admin/posts')->assertSessionHas('status');
-    $this->assertDatabaseHas('posts', ['title' => 'Esimene postitus', 'body' => 'Postituse sisu']);
+    $this->assertDatabaseHas('posts', ['title' => 'Esimene postitus', 'body' => 'Postituse sisu', 'user_id' => $user->id]);
+});
+
+test('a different user cannot modify a post', function () {
+    $owner = User::factory()->create();
+    $post = Post::factory()->for($owner)->create(['title' => 'Protected post']);
+    $this->actingAs(User::factory()->create());
+
+    $this->get('/admin/posts')->assertOk()->assertDontSee('Protected post');
+    $this->get("/admin/posts/{$post->id}")->assertForbidden();
+    $this->get("/admin/posts/{$post->id}/edit")->assertForbidden();
+    $this->put("/admin/posts/{$post->id}", ['title' => 'Tampered', 'body' => 'Tampered'])->assertForbidden();
+    $this->delete("/admin/posts/{$post->id}")->assertForbidden();
+    $this->assertDatabaseHas('posts', ['id' => $post->id, 'title' => 'Protected post']);
+    $this->get("/posts/{$post->id}")->assertOk()->assertSee('Protected post');
+});
+
+test('ownership cannot be assigned or transferred through submitted fields', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $this->actingAs($user)->post('/admin/posts', [
+        'title' => 'My post', 'body' => 'Body', 'user_id' => $other->id,
+    ])->assertRedirect('/admin/posts');
+    $post = Post::where('title', 'My post')->firstOrFail();
+    expect($post->user_id)->toBe($user->id);
+    $this->put("/admin/posts/{$post->id}", [
+        'title' => 'Still mine', 'body' => 'Body', 'user_id' => $other->id,
+    ])->assertRedirect('/admin/posts');
+    expect($post->fresh()->user_id)->toBe($user->id);
+});
+
+test('legacy posts without an owner stay public but cannot be managed', function () {
+    $post = Post::factory()->create(['title' => 'Legacy post', 'user_id' => null]);
+    $this->actingAs(User::factory()->create());
+    $this->get('/admin/posts')->assertOk()->assertDontSee('Legacy post');
+    $this->get("/posts/{$post->id}")->assertOk()->assertSee('Legacy post');
+    $this->get("/admin/posts/{$post->id}/edit")->assertForbidden();
+    $this->delete("/admin/posts/{$post->id}")->assertForbidden();
 });
 
 test('guests cannot access any admin post route', function () {
@@ -31,8 +74,9 @@ test('guests cannot access any admin post route', function () {
 });
 
 test('admin pages display posts and their forms safely', function () {
-    $post = Post::factory()->create(['title' => '<script>Pealkiri</script>', 'body' => 'Sisu']);
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
+    $post = Post::factory()->for($user)->create(['title' => '<script>Pealkiri</script>', 'body' => 'Sisu']);
+    $this->actingAs($user);
 
     $this->get('/admin/posts')->assertOk()->assertSee($post->title)->assertDontSee($post->title, false);
     $this->get('/admin/posts/create')->assertOk()->assertSee('Pealkiri')->assertSee('Sisu');
@@ -47,8 +91,9 @@ test('a post body is required when creating a post', function () {
 });
 
 test('posts are validated when created and updated', function () {
-    $post = Post::factory()->create();
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
+    $post = Post::factory()->for($user)->create();
+    $this->actingAs($user);
 
     $this->from('/admin/posts/create')->post('/admin/posts', ['title' => '', 'body' => ['bad']])
         ->assertRedirect('/admin/posts/create')->assertSessionHasErrors(['title', 'body']);
@@ -58,8 +103,9 @@ test('posts are validated when created and updated', function () {
 });
 
 test('authenticated users can update and delete posts', function () {
-    $post = Post::factory()->create();
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
+    $post = Post::factory()->for($user)->create();
+    $this->actingAs($user);
 
     $this->put("/admin/posts/{$post->id}", ['title' => 'Muudetud', 'body' => 'Uus sisu'])
         ->assertRedirect('/admin/posts')->assertSessionHas('status');
