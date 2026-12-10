@@ -1,58 +1,109 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Blog
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel blog application with a MariaDB database and a Vite-powered frontend. This guide sets it up for local development from a fresh clone.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Install these programs before starting:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [Git](https://git-scm.com/downloads)
+- PHP 8.5 with the CLI and the extensions listed below. Laravel itself supports PHP 8.3, but the development dependencies in the current `composer.lock` require a newer PHP version; PHP 8.5 is the recommended choice for the full setup.
+- [Composer 2](https://getcomposer.org/download/)
+- [Bun](https://bun.sh/docs/installation), including `bunx`
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (Vite's supported version ranges; a current LTS release is recommended)
+- [Docker Engine or Docker Desktop](https://docs.docker.com/get-docker/) with the Docker Compose plugin, running before starting the database
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Enable the following PHP extensions in the **CLI** `php.ini`: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL (`pdo_mysql`), Session, SimpleXML, Tokenizer, XML and XMLWriter. Some are built into PHP or included in an XML package, depending on your operating system. `pdo_mysql` is needed for MariaDB. You can check your versions and enabled extensions with:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git --version
+php -v
+php -m
+composer --version
+bun --version
+bunx --version
+node --version
+docker compose version
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Installation
 
-## Contributing
+Run the following commands in a terminal. The examples use a Unix-like shell; Windows users can use Git Bash or adapt the commands for PowerShell.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Clone the repository
 
-## Code of Conduct
+```bash
+git clone https://github.com/svenwlive/blog.git
+cd blog
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+If the repository is private, authenticate with GitHub or use your configured SSH clone URL instead.
 
-## Security Vulnerabilities
+### 2. Install PHP dependencies
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+```
 
-## License
+Composer checks the PHP version and required extensions. If installation reports a missing extension, enable it for CLI PHP and retry. After installation, you can also check the platform requirements with:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+composer check-platform-reqs
+```
+
+### 3. Configure the environment and application key
+
+For a fresh installation, copy the example configuration and generate a unique key:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Do not overwrite an existing `.env` or regenerate the key for an established installation without understanding the consequences. Keep `.env` and its key private.
+
+The example configuration is already set up for the included MariaDB container: host `127.0.0.1`, port `33062`, database `blog`, user `root` and password `example`. These credentials are for local development only. If you change them, keep `.env` and `docker-compose.yml` consistent.
+
+### 4. Start MariaDB and run migrations
+
+```bash
+docker compose up -d
+php artisan migrate
+```
+
+The database may need a few seconds to initialize on its first start. If the migration reports a connection error, wait and retry. The Docker volume preserves the database between restarts; if it already exists, changing the Compose initialization credentials does not automatically update existing database users.
+
+Optionally, populate the database with 1,000 sample posts:
+
+```bash
+php artisan db:seed
+```
+
+Run the seeder only when you want sample data: each run creates another 1,000 posts.
+
+### 5. Install frontend dependencies
+
+```bash
+bun install
+```
+
+### 6. Start the development server
+
+```bash
+composer run dev
+```
+
+Open [http://localhost:8000](http://localhost:8000). Leave the command running while developing; it starts the application server, queue worker and Vite. Press `Ctrl+C` to stop them. To stop the database separately without deleting its data:
+
+```bash
+docker compose stop
+```
+
+On later visits, start the database again with `docker compose up -d`, then run `composer run dev`.
+
+## Troubleshooting
+
+- **Database connection refused:** Check that Docker is running, run `docker compose ps`, and wait for MariaDB to finish starting. Check port `33062` and the database values in `.env` if the problem persists.
+- **PHP extension or version errors:** Check `php -v` and `php -m` in the same terminal, enable the missing CLI extension, then retry `composer install`.
+- **`bunx` not found:** Install Bun and reopen the terminal so Bun's executable directory is on your `PATH`.
+- **Styles or scripts are missing:** Make sure `composer run dev` is still running and Vite started successfully.
