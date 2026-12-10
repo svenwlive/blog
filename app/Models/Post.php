@@ -10,4 +10,6 @@ class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
     use HasFactory;
+
+    protected $fillable = ['title', 'body'];
 }

@@ -1,14 +1,16 @@
 <?php
 
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PublicController::class, 'index']);
+Route::get('/', [PublicController::class, 'index'])->name('home');
+Route::view('/buttons', 'buttons')->name('buttons');
+Route::view('/button-test', 'button-test')->name('button-test');
+Route::get('/posts/{post}', [PublicController::class, 'show'])->name('posts.show');
 
-Route::get('/buttons', function () {
-    return view('buttons');
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('posts', PostController::class);
 });
 
-Route::get('/button-test', function () {
-    return view('button-test');
-});
+require __DIR__.'/auth.php';

@@ -1,44 +1,52 @@
-<div class="max-lg:collapse bg-base-200 shadow-sm w-full rounded-md">
-  <input id="navbar-1-toggle" class="peer hidden" type="checkbox" />
-  <label for="navbar-1-toggle" class="fixed inset-0 hidden max-lg:peer-checked:block"></label>
-  <div class="collapse-title navbar">
-    <div class="navbar-start">
-      <label for="navbar-1-toggle" class="btn btn-ghost lg:hidden">
-        <svg aria-label="Menu" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
-      </label>
-      <a href="/" class="btn btn-ghost text-xl">daisyUI</a>
-    </div>
-    <div class="navbar-center hidden lg:flex">
-      <ul class="menu menu-horizontal px-1">
-        <li><a href="/buttons">Buttons</a></li>
-        <li>
-          <details>
-            <summary>Parent</summary>
-            <ul class="p-2 bg-base-100 w-40 z-1">
-              <li><button>Submenu 1</button></li>
-              <li><button>Submenu 2</button></li>
+<nav class="bg-base-200 shadow-sm w-full rounded-md" aria-label="Main navigation">
+    <div class="navbar">
+        <a href="{{ route('home') }}" class="btn btn-ghost text-xl">Blog</a>
+        <div class="hidden lg:block ml-auto">
+            <ul class="menu menu-horizontal">
+                <li><a href="{{ route('home') }}" @class(['menu-active' => request()->routeIs('home', 'posts.show')])>Home</a></li>
+                <li><a href="{{ route('buttons') }}" @class(['menu-active' => request()->routeIs('buttons')])>Buttons</a></li>
+                @guest
+                    <li><a href="{{ route('login') }}" @class(['menu-active' => request()->routeIs('login')])>Log in</a></li>
+                    <li><a href="{{ route('register') }}" @class(['menu-active' => request()->routeIs('register')])>Register</a></li>
+                @else
+                    <li>
+                        <details>
+                            <summary @class(['menu-active' => request()->routeIs('admin.posts.*')])>Haldus</summary>
+                            <ul class="bg-base-200 rounded-box z-10 w-48 p-2">
+                                <li><a href="{{ route('admin.posts.index') }}" @class(['menu-active' => request()->routeIs('admin.posts.index')])>Postitused</a></li>
+                                <li><a href="{{ route('admin.posts.create') }}" @class(['menu-active' => request()->routeIs('admin.posts.create')])>Uus postitus</a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li><a href="{{ route('dashboard') }}" @class(['menu-active' => request()->routeIs('dashboard')])>Dashboard</a></li>
+                    <li><a href="{{ route('profile.edit') }}" @class(['menu-active' => request()->routeIs('profile.*')])>Profile</a></li>
+                    <li><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form></li>
+                @endguest
             </ul>
-          </details>
-        </li>
-        <li><button>Item 3</button></li>
-      </ul>
+        </div>
+        <details class="dropdown dropdown-end ml-auto lg:hidden">
+            <summary class="btn btn-ghost" aria-label="Open navigation menu">Menu</summary>
+            <ul class="menu dropdown-content bg-base-200 rounded-box z-10 w-52 p-2 shadow">
+                <li><a href="{{ route('home') }}" @class(['menu-active' => request()->routeIs('home', 'posts.show')])>Home</a></li>
+                <li><a href="{{ route('buttons') }}" @class(['menu-active' => request()->routeIs('buttons')])>Buttons</a></li>
+                @guest
+                    <li><a href="{{ route('login') }}" @class(['menu-active' => request()->routeIs('login')])>Log in</a></li>
+                    <li><a href="{{ route('register') }}" @class(['menu-active' => request()->routeIs('register')])>Register</a></li>
+                @else
+                    <li>
+                        <details>
+                            <summary @class(['menu-active' => request()->routeIs('admin.posts.*')])>Haldus</summary>
+                            <ul class="bg-base-200 rounded-box z-10 w-48 p-2">
+                                <li><a href="{{ route('admin.posts.index') }}" @class(['menu-active' => request()->routeIs('admin.posts.index')])>Postitused</a></li>
+                                <li><a href="{{ route('admin.posts.create') }}" @class(['menu-active' => request()->routeIs('admin.posts.create')])>Uus postitus</a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li><a href="{{ route('dashboard') }}" @class(['menu-active' => request()->routeIs('dashboard')])>Dashboard</a></li>
+                    <li><a href="{{ route('profile.edit') }}" @class(['menu-active' => request()->routeIs('profile.*')])>Profile</a></li>
+                    <li><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form></li>
+                @endguest
+            </ul>
+        </details>
     </div>
-    <div class="navbar-end">
-      <input type="text" placeholder="Search" class="input w-64 lg:w-auto" />
-    </div>
-  </div>
-
-  <div class="collapse-content lg:hidden z-1">
-    <ul class="menu">
-      <li><a href="/buttons">Buttons</a></li>
-      <li>
-        <button>Parent</button>
-        <ul>
-          <li><button>Submenu 1</button></li>
-          <li><button>Submenu 2</button></li>
-        </ul>
-      </li>
-      <li><button>Item 3</button></li>
-    </ul>
-  </div>
-</div>
+</nav>
